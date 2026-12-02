@@ -1,144 +1,116 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Image from "next/image";
+import { projects, videoCount } from "@/data/projects";
+
+const totalVideos = projects.reduce((n, p) => n + videoCount(p), 0);
+
+function Line({
+  item,
+  value,
+  marked = false,
+}: {
+  item: string;
+  value: string;
+  marked?: boolean;
+}) {
+  return (
+    <div className="flex items-end">
+      <span>{item}</span>
+      <span className="leader" aria-hidden="true" />
+      <span className={`text-right ${marked ? "marker" : ""}`}>{value}</span>
+    </div>
+  );
+}
+
+function Cut() {
+  return (
+    <div
+      aria-hidden="true"
+      className="my-3 border-t border-dashed border-ink/35"
+    />
+  );
+}
 
 export default function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 -left-32 w-96 h-96 bg-accent/5 rounded-full blur-[120px]" />
-        <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-accent/3 rounded-full blur-[120px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_0%,_var(--color-background)_70%)]" />
+    <section className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-28 sm:px-8 md:pt-36 lg:grid-cols-12 lg:gap-10 lg:pb-28">
+      <div className="lg:col-span-7">
+        <Image
+          src="/foto.jpg"
+          alt="Foto de José Cicero"
+          width={88}
+          height={88}
+          priority
+          className="mb-8 h-[88px] w-[88px] rounded-[3px] object-cover grayscale-[35%]"
+        />
+        <h1 className="text-[clamp(3rem,8.4vw,6.75rem)] font-extrabold leading-[0.88] tracking-[-0.035em]">
+          José Cicero
+          <span className="block text-fade">Da Silva Neto</span>
+        </h1>
+        <p className="mt-8 max-w-[34rem] text-lg leading-relaxed sm:text-xl">
+          Desenvolvedor full stack júnior. Faço sistemas para o comércio que
+          ainda roda no papel: agenda de barbearia, fechamento de caixa e RH de
+          loja. Django no back, Next.js no front, do banco ao deploy.
+        </p>
+        <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <a
+            href="#projetos"
+            className="rounded-[3px] bg-stamp px-6 py-3.5 font-semibold text-slip transition-colors hover:bg-stamp-deep"
+          >
+            Ver os projetos
+          </a>
+          <a
+            href="/curriculo.pdf"
+            download
+            className="font-semibold underline decoration-rule decoration-2 underline-offset-[6px] transition-colors hover:decoration-stamp"
+          >
+            Baixar currículo (PDF)
+          </a>
+          <a
+            href="#contato"
+            className="font-semibold underline decoration-rule decoration-2 underline-offset-[6px] transition-colors hover:decoration-stamp"
+          >
+            Falar comigo
+          </a>
+        </div>
       </div>
 
-      <div
-        className="absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage: `linear-gradient(var(--color-accent) 1px, transparent 1px), linear-gradient(90deg, var(--color-accent) 1px, transparent 1px)`,
-          backgroundSize: "60px 60px",
-        }}
-      />
-
-      <div className="relative z-10 max-w-6xl mx-auto px-6 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+      {/* O comprovante: o resumo da carreira impresso como um fechamento de caixa */}
+      <div className="relative mx-auto w-full max-w-[22rem] lg:col-span-5 lg:mr-0">
+        <figure
+          aria-label="Resumo em forma de comprovante de fechamento de caixa"
+          className="slip relative rotate-[1.5deg] px-6 py-8 font-mono text-[13px] leading-[1.75] text-ink shadow-[0_30px_50px_-30px_rgba(27,31,29,.5)]"
         >
-          {/* Profile photo */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="mx-auto mb-8 relative w-32 h-32 sm:w-40 sm:h-40"
-          >
-            <div className="absolute -inset-1 bg-linear-to-br from-accent via-accent-light to-accent rounded-full opacity-60 blur-sm" />
-            <div className="relative w-full h-full rounded-full overflow-hidden border-2 border-accent/30">
-              <Image
-                src="/foto.jpg"
-                alt="José Cicero Da Silva Neto"
-                fill
-                className="object-cover"
-                priority
-              />
-            </div>
-          </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0, letterSpacing: "0.3em" }}
-            animate={{ opacity: 1, letterSpacing: "0.5em" }}
-            transition={{ duration: 1.2, delay: 0.2 }}
-            className="text-accent font-mono text-xs uppercase tracking-[0.5em] mb-6"
-          >
-            Desenvolvedor Full Stack
-          </motion.p>
-
-          <h1 className="text-5xl sm:text-7xl lg:text-8xl font-extralight tracking-tight leading-[0.9] mb-8">
-            <motion.span
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="block"
-            >
-              José Cicero
-            </motion.span>
-            <motion.span
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.5 }}
-              className="block text-gradient font-medium"
-            >
-              Da Silva Neto
-            </motion.span>
-          </h1>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.7 }}
-            className="text-muted text-lg sm:text-xl max-w-xl mx-auto mb-12 font-light leading-relaxed"
-          >
-            Transformando ideias em produtos web reais com
-            <span className="text-foreground"> Django</span>,
-            <span className="text-foreground"> React</span> e
-            <span className="text-foreground"> Next.js</span>
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.9 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center"
-          >
-            <a
-              href="#projetos"
-              className="group relative px-8 py-3.5 bg-accent text-background font-medium text-sm tracking-wide rounded-sm overflow-hidden transition-all hover:shadow-[0_0_30px_rgba(212,168,83,0.3)]"
-            >
-              <span className="relative z-10">Ver Projetos</span>
-              <div className="absolute inset-0 bg-accent-light translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-            </a>
-            <a
-              href="/curriculo.pdf"
-              download
-              className="group flex items-center justify-center gap-2 px-8 py-3.5 border border-accent text-accent font-medium text-sm tracking-wide rounded-sm hover:bg-accent hover:text-background transition-all duration-300"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-              Baixar Currículo
-            </a>
-            <a
-              href="#contato"
-              className="px-8 py-3.5 border border-border text-foreground font-medium text-sm tracking-wide rounded-sm hover:border-accent hover:text-accent transition-all duration-300"
-            >
-              Entrar em Contato
-            </a>
-          </motion.div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          className="absolute bottom-12 left-1/2 -translate-x-1/2"
+          <div className="text-center">
+            <p className="font-medium tracking-[0.12em]">FECHAMENTO DE CAIXA</p>
+            <p>José Cicero Da Silva Neto</p>
+            <p className="text-fade">dev full stack júnior</p>
+            <p className="text-fade">São Mamede, PB</p>
+          </div>
+          <Cut />
+          <p className="font-medium">SISTEMAS</p>
+          {projects.map((p) => (
+            <Line key={p.slug} item={p.title} value={p.short} />
+          ))}
+          <Cut />
+          <Line item="FechaCaixa em uso" value="3 empresas" marked />
+          <Line item="Marcai em uso" value="1 barbearia" marked />
+          <Line item="Crachá em uso" value="1 empresa" marked />
+          <Line item="Estágio full stack" value="UNIFIP" />
+          <Line item="Vídeos de produto" value={String(totalVideos)} />
+          <Cut />
+          <div className="flex items-baseline justify-between font-medium">
+            <span>DISPONÍVEL</span>
+            <span className="marker">remoto ou mudança</span>
+          </div>
+          <div aria-hidden="true" className="mt-3 border-t-[3px] border-double border-ink/50" />
+          <p className="mt-3 text-center text-fade">obrigado pela visita</p>
+        </figure>
+        <span
+          aria-hidden="true"
+          className="stamp pointer-events-none absolute bottom-2 right-1 rounded-[6px] font-mono border-[3px] border-stamp px-3 py-1 text-[22px] font-medium tracking-[0.14em] text-stamp mix-blend-multiply outline outline-1 outline-offset-2 outline-stamp"
         >
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            className="w-[1px] h-16 bg-linear-to-b from-accent to-transparent"
-          />
-        </motion.div>
+          CONFERIDO
+        </span>
       </div>
     </section>
   );

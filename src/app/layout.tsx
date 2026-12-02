@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import { Sora, JetBrains_Mono } from "next/font/google";
+import { Schibsted_Grotesk, Spline_Sans_Mono } from "next/font/google";
 import "./globals.css";
 
-const sora = Sora({
-  variable: "--font-geist-sans",
+const grotesk = Schibsted_Grotesk({
+  variable: "--font-grotesk",
   subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-const jetbrains = JetBrains_Mono({
-  variable: "--font-geist-mono",
+// só para o comprovante: é a letra da impressora térmica
+const receipt = Spline_Sans_Mono({
+  variable: "--font-receipt",
   subsets: ["latin"],
   weight: ["400", "500"],
 });
@@ -17,7 +18,7 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "José Cicero Da Silva Neto | Desenvolvedor Full Stack",
   description:
-    "Portfólio de José Cicero Da Silva Neto — Desenvolvedor Full Stack com experiência em Django, React, Next.js e APIs REST.",
+    "Desenvolvedor full stack júnior (Django + Next.js). Sistemas em produção para o comércio: agenda de barbearia, fechamento de caixa e RH.",
   keywords: [
     "desenvolvedor",
     "full stack",
@@ -38,9 +39,9 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${sora.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${grotesk.variable} ${receipt.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col grain">{children}</body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

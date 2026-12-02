@@ -1,140 +1,153 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useId, useRef, useState } from "react";
-import type { ProjectImage } from "@/data/projects";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ProjectMedia } from "@/data/projects";
 
 interface ProjectCarouselProps {
-  images: ProjectImage[];
+  media: ProjectMedia[];
   title: string;
-  /** valor do atributo sizes do next/image */
-  sizes: string;
-  /** numero do projeto, mostrado no canto da moldura */
-  number?: string;
+  /** largura de cada item da faixa (classe do Tailwind) */
+  itemWidth?: string;
   priority?: boolean;
 }
 
+function formatSeconds(total: number) {
+  const m = Math.floor(total / 60);
+  const s = String(total % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+/**
+ * Faixa de vídeos e telas em pé (9:16), lado a lado.
+ * Rola com as setas, com o dedo ou com o teclado. Só um vídeo toca por vez.
+ */
 export default function ProjectCarousel({
-  images,
+  media,
   title,
-  sizes,
-  number,
+  itemWidth = "w-[min(68vw,248px)]",
   priority = false,
 }: ProjectCarouselProps) {
-  const [index, setIndex] = useState(0);
-  const touchStartX = useRef<number | null>(null);
-  const baseId = useId();
-  const total = images.length;
-  const hasMany = total > 1;
+  const trackRef = useRef<HTMLUListElement>(null);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
 
-  const go = useCallback(
-    (step: number) => setIndex((i) => (i + step + total) % total),
-    [total],
-  );
+  const update = useCallback(() => {
+    const t = trackRef.current;
+    if (!t) return;
+    setAtStart(t.scrollLeft < 8);
+    setAtEnd(t.scrollLeft + t.clientWidth > t.scrollWidth - 8);
+  }, []);
+
+  useEffect(() => {
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [update]);
+
+  const step = (dir: 1 | -1) => {
+    const t = trackRef.current;
+    const first = t?.firstElementChild as HTMLElement | null;
+    if (!t || !first) return;
+    const gap = parseFloat(getComputedStyle(t).columnGap) || 0;
+    t.scrollBy({ left: dir * (first.offsetWidth + gap), behavior: "smooth" });
+  };
+
+  // ao dar play num vídeo, pausa os outros da faixa
+  const onPlay = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    trackRef.current?.querySelectorAll("video").forEach((v) => {
+      if (v !== e.currentTarget) v.pause();
+    });
+  };
+
+  const videos = media.filter((m) => m.kind === "video").length;
+  const screens = media.length - videos;
+  const summary = [
+    videos && `${videos} ${videos === 1 ? "vídeo" : "vídeos"}`,
+    screens && `${screens} ${screens === 1 ? "tela" : "telas"}`,
+  ]
+    .filter(Boolean)
+    .join(" e ");
+
+  const showArrows = !(atStart && atEnd);
 
   return (
-    <div className="group/carousel">
-      <div
-        role={hasMany ? "group" : undefined}
-        aria-roledescription={hasMany ? "carrossel" : undefined}
-        aria-label={hasMany ? `Telas do projeto ${title}` : undefined}
-        tabIndex={hasMany ? 0 : undefined}
-        onKeyDown={(e) => {
-          if (!hasMany) return;
-          if (e.key === "ArrowRight") {
-            e.preventDefault();
-            go(1);
-          } else if (e.key === "ArrowLeft") {
-            e.preventDefault();
-            go(-1);
-          }
-        }}
-        onTouchStart={(e) => {
-          touchStartX.current = e.changedTouches[0].clientX;
-        }}
-        onTouchEnd={(e) => {
-          if (touchStartX.current === null) return;
-          const delta = e.changedTouches[0].clientX - touchStartX.current;
-          touchStartX.current = null;
-          if (Math.abs(delta) > 40) go(delta < 0 ? 1 : -1);
-        }}
-        className="relative aspect-[2/1] rounded-sm overflow-hidden border border-border bg-surface transition-colors duration-700 group-hover/carousel:border-accent/40 focus-visible:outline-none focus-visible:border-accent/60"
-      >
-        {images.map((image, i) => (
-          <Image
-            key={image.src}
-            src={image.src}
-            alt={`${title} — ${image.caption}`}
-            fill
-            sizes={sizes}
-            priority={priority && i === 0}
-            aria-hidden={i !== index}
-            className={`object-cover object-top transition-opacity duration-500 ${
-              i === index ? "opacity-100" : "opacity-0"
-            }`}
-          />
-        ))}
-
-        <div className="absolute top-4 left-4 w-8 h-8 pointer-events-none border-l border-t border-white/20 group-hover/carousel:border-accent/60 transition-colors duration-500" />
-        <div className="absolute bottom-4 right-4 w-8 h-8 pointer-events-none border-r border-b border-white/20 group-hover/carousel:border-accent/60 transition-colors duration-500" />
-
-        {number && (
-          <div className="absolute bottom-4 left-4 pointer-events-none font-mono text-xs text-white/50 tracking-[0.3em]">
-            {number}
+    <div>
+      <div className="mb-3 flex items-center justify-between gap-4">
+        <p className="text-sm text-fade">{summary}</p>
+        {showArrows && (
+          <div className="flex gap-1">
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              disabled={atStart}
+              aria-label="Voltar"
+              className="grid h-9 w-9 place-items-center rounded-[3px] border border-rule transition-colors hover:border-ink disabled:opacity-35 disabled:hover:border-rule"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              disabled={atEnd}
+              aria-label="Avançar"
+              className="grid h-9 w-9 place-items-center rounded-[3px] border border-rule transition-colors hover:border-ink disabled:opacity-35 disabled:hover:border-rule"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <path d="m5 2 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+            </button>
           </div>
-        )}
-
-        {hasMany && (
-          <>
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              aria-label="Tela anterior"
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-sm border border-white/15 bg-background/70 text-foreground/80 backdrop-blur-sm transition-all duration-300 hover:border-accent/60 hover:text-accent opacity-0 group-hover/carousel:opacity-100 focus-visible:opacity-100 max-sm:opacity-100"
-            >
-              <span aria-hidden="true">&larr;</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => go(1)}
-              aria-label="Próxima tela"
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-sm border border-white/15 bg-background/70 text-foreground/80 backdrop-blur-sm transition-all duration-300 hover:border-accent/60 hover:text-accent opacity-0 group-hover/carousel:opacity-100 focus-visible:opacity-100 max-sm:opacity-100"
-            >
-              <span aria-hidden="true">&rarr;</span>
-            </button>
-
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-2.5 py-1.5 rounded-full border border-white/10 bg-background/70 backdrop-blur-sm">
-              {images.map((image, i) => (
-                <button
-                  key={image.src}
-                  type="button"
-                  onClick={() => setIndex(i)}
-                  aria-label={`Ir para a tela ${i + 1} de ${total}`}
-                  aria-current={i === index}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    i === index
-                      ? "w-6 bg-accent"
-                      : "w-1.5 bg-foreground/40 hover:bg-foreground/70"
-                  }`}
-                />
-              ))}
-            </div>
-          </>
         )}
       </div>
 
-      <p
-        id={`${baseId}-caption`}
-        aria-live="polite"
-        className="mt-3 font-mono text-xs text-muted tracking-wide"
+      <ul
+        ref={trackRef}
+        onScroll={update}
+        tabIndex={0}
+        aria-label={`Vídeos e telas do ${title}`}
+        className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:thin] sm:mx-0 sm:scroll-px-0 sm:px-0"
       >
-        {hasMany && (
-          <span className="text-accent/70">
-            {index + 1}/{total}{" "}
-          </span>
-        )}
-        {images[index].caption}
-      </p>
+        {media.map((item, i) => (
+          <li key={item.src} className={`${itemWidth} shrink-0 snap-start`}>
+            <figure>
+              <div className="relative aspect-[9/16] overflow-hidden rounded-[4px] bg-paper-deep shadow-[0_1px_0_rgba(27,31,29,.06),0_16px_30px_-18px_rgba(27,31,29,.45)]">
+                {item.kind === "video" ? (
+                  <video
+                    src={item.src}
+                    poster={item.poster}
+                    controls
+                    playsInline
+                    preload="none"
+                    onPlay={onPlay}
+                    aria-label={`${title}: ${item.caption}`}
+                    className="absolute inset-0 h-full w-full bg-ink object-cover"
+                  />
+                ) : (
+                  <Image
+                    src={item.src}
+                    alt={`${title}: ${item.caption}`}
+                    fill
+                    sizes="300px"
+                    priority={priority && i === 0}
+                    className="object-cover object-top"
+                  />
+                )}
+              </div>
+              <figcaption className="mt-2.5 text-sm leading-snug">
+                {item.kind === "video" && (
+                  <span className="mr-1.5 inline-block rounded-[2px] bg-ink px-1 py-px align-[1px] font-mono text-[11px] text-slip tabular-nums">
+                    {formatSeconds(item.seconds)}
+                  </span>
+                )}
+                {item.caption}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

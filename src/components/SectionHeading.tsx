@@ -1,27 +1,29 @@
-"use client";
-
-import { motion } from "framer-motion";
-
-interface Props {
-  label: string;
+interface SectionProps {
+  id: string;
   title: string;
+  children: React.ReactNode;
 }
 
-export default function SectionHeading({ label, title }: Props) {
+/**
+ * Seção em duas colunas, como um livro-caixa: o título na margem
+ * esquerda, o conteúdo à direita. No celular, o título vai em cima.
+ */
+export default function Section({ id, title, children }: SectionProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6 }}
-      className="mb-16"
+    <section
+      id={id}
+      aria-labelledby={`${id}-titulo`}
+      className="mx-auto max-w-6xl border-t border-rule px-5 py-16 sm:px-8 md:py-24"
     >
-      <p className="font-mono text-xs text-accent tracking-[0.4em] uppercase mb-3">
-        {label}
-      </p>
-      <h2 className="text-3xl sm:text-4xl font-light tracking-tight line-decoration">
-        {title}
-      </h2>
-    </motion.div>
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
+        <h2
+          id={`${id}-titulo`}
+          className="text-2xl font-semibold tracking-[-0.01em] md:col-span-3 md:sticky md:top-24 md:self-start"
+        >
+          {title}
+        </h2>
+        <div className="min-w-0 md:col-span-9">{children}</div>
+      </div>
+    </section>
   );
 }

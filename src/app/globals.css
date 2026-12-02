@@ -1,107 +1,117 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: 'Clash Display';
-  src: url('https://api.fontshare.com/v2/css?f[]=clash-display@200,300,400,500,600,700&display=swap');
+/*
+  Fechamento do caixa
+  papel frio da bobina, tinta de impressão, azul de carimbo.
+*/
+@theme {
+  --color-paper: #eceee9;
+  --color-paper-deep: #dde0d9;
+  --color-slip: #fafbf8;
+  --color-ink: #1b1f1d;
+  --color-fade: #5c615c;
+  --color-rule: #c9cdc6;
+  --color-stamp: #3b3fd8;
+  --color-stamp-deep: #2a2db0;
+}
+
+/* marca-texto: usada só em CSS próprio, por isso fica fora do @theme */
+:root {
+  --color-marker: #f5d547;
 }
 
 @theme inline {
-  --color-background: #0a0a0f;
-  --color-foreground: #e8e6e3;
-  --color-accent: #d4a853;
-  --color-accent-light: #e8c97a;
-  --color-accent-dark: #b8912e;
-  --color-surface: #12121a;
-  --color-surface-light: #1a1a25;
-  --color-border: #2a2a3a;
-  --color-muted: #6b6b80;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-grotesk);
+  --font-mono: var(--font-receipt);
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-grotesk), system-ui, sans-serif;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-accent) 40%, transparent);
-  color: #fff;
+  background: var(--color-marker);
+  color: var(--color-ink);
 }
 
-::-webkit-scrollbar {
-  width: 6px;
+/* Grifo de marca-texto: pontas tortas, como passado à mão */
+.marker {
+  padding: 0 0.25em;
+  margin: 0 -0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background:
+    linear-gradient(
+      100deg,
+      transparent 0.15em,
+      color-mix(in srgb, var(--color-marker) 85%, transparent) 0.35em,
+      var(--color-marker) 55%,
+      color-mix(in srgb, var(--color-marker) 80%, transparent) calc(100% - 0.35em),
+      transparent calc(100% - 0.1em)
+    )
+    0 60% / 100% 78% no-repeat;
 }
 
-::-webkit-scrollbar-track {
-  background: var(--color-background);
+:focus-visible {
+  outline: 2px solid var(--color-stamp);
+  outline-offset: 3px;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--color-border);
-  border-radius: 3px;
+/* Bobina térmica: serrilhado em cima e embaixo */
+.slip {
+  --tooth: 10px;
+  background: var(--color-slip);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-accent);
+/* Linha pontilhada entre item e valor, como na impressão do caixa */
+.leader {
+  flex: 1;
+  min-width: 1.5em;
+  border-bottom: 1px dotted currentColor;
+  opacity: 0.45;
+  margin: 0 0.4em 0.42em;
 }
 
-@keyframes grain {
-  0%, 100% { transform: translate(0, 0); }
-  10% { transform: translate(-5%, -10%); }
-  20% { transform: translate(-15%, 5%); }
-  30% { transform: translate(7%, -25%); }
-  40% { transform: translate(-5%, 25%); }
-  50% { transform: translate(-15%, 10%); }
-  60% { transform: translate(15%, 0%); }
-  70% { transform: translate(0%, 15%); }
-  80% { transform: translate(3%, 35%); }
-  90% { transform: translate(-10%, 10%); }
+/* O carimbo: única animação que roda sozinha na página */
+@keyframes stamp-down {
+  0% {
+    opacity: 0;
+    transform: rotate(-14deg) scale(2.2);
+  }
+  60% {
+    opacity: 0.92;
+    transform: rotate(-9deg) scale(0.94);
+  }
+  100% {
+    opacity: 0.88;
+    transform: rotate(-9deg) scale(1);
+  }
 }
 
-.grain::before {
-  content: '';
-  position: fixed;
-  top: -50%;
-  left: -50%;
-  right: -50%;
-  bottom: -50%;
-  width: 200%;
-  height: 200%;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-  animation: grain 8s steps(10) infinite;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.4;
+.stamp {
+  animation: stamp-down 420ms cubic-bezier(0.3, 1.4, 0.5, 1) 900ms both;
 }
 
-.text-gradient {
-  background: linear-gradient(135deg, var(--color-accent-light), var(--color-accent), var(--color-accent-dark));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.glow {
-  box-shadow: 0 0 30px color-mix(in srgb, var(--color-accent) 15%, transparent),
-              0 0 60px color-mix(in srgb, var(--color-accent) 5%, transparent);
-}
-
-.line-decoration {
-  position: relative;
-}
-
-.line-decoration::after {
-  content: '';
-  position: absolute;
-  bottom: -8px;
-  left: 0;
-  width: 60px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--color-accent), transparent);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .stamp {
+    animation: none;
+    opacity: 0.88;
+    transform: rotate(-9deg);
+  }
 }

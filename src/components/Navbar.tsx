@@ -1,108 +1,87 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 const links = [
-  { href: "#sobre", label: "Sobre" },
-  { href: "#skills", label: "Skills" },
-  { href: "#projetos", label: "Projetos" },
-  { href: "#experiencia", label: "Experiência" },
-  { href: "#educacao", label: "Educação" },
-  { href: "#contato", label: "Contato" },
+  { href: "/#projetos", label: "Projetos" },
+  { href: "/#sobre", label: "Sobre" },
+  { href: "/#experiencia", label: "Experiência" },
+  { href: "/#tecnologias", label: "Tecnologias" },
+  { href: "/#contato", label: "Contato" },
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
-    <>
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
-          scrolled
-            ? "bg-background/80 backdrop-blur-xl border-b border-border"
-            : "bg-transparent"
-        }`}
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
+        scrolled || open ? "border-b border-rule bg-paper/95 backdrop-blur" : "border-b border-transparent"
+      }`}
+    >
+      <nav
+        aria-label="Principal"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8"
       >
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <a
-            href="#"
-            className="font-mono text-sm tracking-widest text-accent hover:text-accent-light transition-colors"
-          >
-            JC<span className="text-foreground">.dev</span>
-          </a>
+        <Link href="/" className="font-extrabold tracking-[-0.02em]">
+          José Cicero
+        </Link>
 
-          <div className="hidden md:flex items-center gap-8">
-            {links.map((link, i) => (
-              <motion.a
-                key={link.href}
+        <ul className="hidden gap-7 text-[15px] md:flex">
+          {links.map((link) => (
+            <li key={link.href}>
+              <a href={link.href} className="transition-colors hover:text-stamp">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls="menu-celular"
+          className="-mr-2 p-2 font-semibold md:hidden"
+        >
+          {open ? "Fechar" : "Menu"}
+        </button>
+      </nav>
+
+      {open && (
+        <ul
+          id="menu-celular"
+          className="mx-auto max-w-6xl space-y-1 px-5 pb-6 text-2xl font-semibold md:hidden"
+        >
+          {links.map((link) => (
+            <li key={link.href}>
+              <a
                 href={link.href}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 * i, duration: 0.4 }}
-                className="text-sm text-muted hover:text-accent transition-colors duration-300 tracking-wide"
+                onClick={() => setOpen(false)}
+                className="block py-2 hover:text-stamp"
               >
                 {link.label}
-              </motion.a>
-            ))}
-          </div>
-
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden flex flex-col gap-1.5 p-2"
-            aria-label="Menu"
-          >
-            <motion.span
-              animate={mobileOpen ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}
-              className="w-6 h-[1.5px] bg-foreground block"
-            />
-            <motion.span
-              animate={mobileOpen ? { opacity: 0 } : { opacity: 1 }}
-              className="w-6 h-[1.5px] bg-foreground block"
-            />
-            <motion.span
-              animate={mobileOpen ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }}
-              className="w-6 h-[1.5px] bg-foreground block"
-            />
-          </button>
-        </div>
-      </motion.nav>
-
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, x: "100%" }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: "100%" }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-45 bg-background/95 backdrop-blur-2xl flex flex-col items-center justify-center gap-8 md:hidden"
-          >
-            {links.map((link, i) => (
-              <motion.a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.05 * i }}
-                className="text-2xl text-foreground hover:text-accent transition-colors"
-              >
-                {link.label}
-              </motion.a>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
   );
 }
